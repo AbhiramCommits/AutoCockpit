@@ -26,15 +26,22 @@ data class GaugeUiState(
     val batteryNormalized: Float = 0.5f,
     val rangeNormalized: Float = 0.5f,
     val speedKmh: Double = 0.0,
-    val batteryPct: Double = 0.0,
-    val rangeKm: Double = 0.0,
+    val batteryPct: Double? = null,
+    val rangeKm: Double? = null,
     val speedTier: UiTier = UiTier.UNAVAILABLE,
     val batteryTier: UiTier = UiTier.UNAVAILABLE,
     val degraded: Boolean = true,
     val label: String = "UNAVAILABLE",
-    val hvacC: Double = 21.5,
+    val hvacC: Double? = null,
 ) {
-    val headline: String get() = "%.0f".format(speedKmh)
+    val headline: String get() = if (speedTier == UiTier.UNAVAILABLE) "—" else "%.0f".format(speedKmh)
+
+    /** Signals without a reading are left out. */
+    val details: String get() = listOfNotNull(
+        batteryPct?.let { "battery %.0f%%".format(it) },
+        rangeKm?.let { "range %.0f km".format(it) },
+        hvacC?.let { "cabin %.1f °C".format(it) },
+    ).joinToString("  ·  ")
 }
 
 /**
@@ -102,8 +109,8 @@ class GaugeViewModel(
             batteryNormalized = battery.coerceIn(0f, 1f),
             rangeNormalized = range.coerceIn(0f, 1f),
             speedKmh = speedView.value ?: 0.0,
-            batteryPct = batteryView.value ?: 0.0,
-            rangeKm = rangeView.value ?: 0.0,
+            batteryPct = batteryView.value,
+            rangeKm = rangeView.value,
             speedTier = speedView.tier,
             batteryTier = batteryView.tier,
             degraded = degraded,
@@ -112,7 +119,7 @@ class GaugeViewModel(
                 UiTier.LAST_KNOWN -> "LAST KNOWN ${(speedView.ageMillis / 1000).coerceAtLeast(0)}s"
                 UiTier.UNAVAILABLE -> "UNAVAILABLE"
             },
-            hvacC = hvacView.value ?: 21.5,
+            hvacC = hvacView.value,
         )
     }
 

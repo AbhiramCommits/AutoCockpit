@@ -1,25 +1,25 @@
 {
   "ran": true,
-  "tests": 7,
+  "tests": 14,
   "failures": 0,
   "passRate": 100.0,
-  "wallTimeSeconds": 34.41,
+  "wallTimeSeconds": 26.7,
   "suites": [
     {
       "module": "app",
-      "suite": "com.autocockpit.app.GaugeAndSettingsTest",
-      "tests": 6,
+      "suite": "com.autocockpit.app.CarServiceTest",
+      "tests": 10,
       "failures": 0,
       "errors": 0,
-      "timeSeconds": 27.41
+      "timeSeconds": 25.15
     },
     {
       "module": "gauge",
-      "suite": "com.autocockpit.gauge.OffscreenGaugeBenchmark",
-      "tests": 1,
+      "suite": "com.autocockpit.gauge.GaugePixelsTest",
+      "tests": 4,
       "failures": 0,
       "errors": 0,
-      "timeSeconds": 7.0
+      "timeSeconds": 1.55
     }
   ],
   "note": null

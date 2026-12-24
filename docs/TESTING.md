@@ -7,7 +7,7 @@
 | Pure JVM unit | `core/src/test` | `./gradlew :core:test` | codec round-trips, chunking, CRC rejection, link state transitions, backoff, degradation tiers, handoff client/server over loopback and lossy transports, simulation determinism |
 | Gauge JVM unit | `gauge/src/test` | `./gradlew :gauge:test` | tessellation vertex counts/bounds/angles, allocation-free updates, percentile math on a fixture array, geometry micro-benchmark |
 | Robolectric | `app/src/test` | `./gradlew :app:testDebugUnitTest` | MediaBrowserService browse tree and playback transitions, ViewModel degradation walk, gateway fallback, link controller |
-| Instrumented (Espresso/Compose) | `app/src/androidTest`, `gauge/src/androidTest` | `./gradlew connectedDebugAndroidTest` | real activity, real MediaBrowser binding, real GL surface and frame timing, AAOS emulator behaviour |
+| Instrumented (Espresso/Compose) | `app/src/androidTest`, `gauge/src/androidTest` | `./gradlew connectedDebugAndroidTest` | real activity, real MediaBrowser binding, the emulator's car service, gauge pixels and frame timing |
 | Headless simulation | `core/src/main` | `./gradlew :core:run --args="simulate …"` | 2,000 seeded sessions through the real handoff pipeline and property monitor |
 
 Everything above the instrumented layer runs without an emulator. The `:core` module has **zero
@@ -16,7 +16,7 @@ Android imports**; `:gauge` keeps geometry and percentile math free of Android t
 
 ## Test seams
 
-* `CarPropertyGateway` — `AndroidCarPropertyGateway` (car bus) vs `FakeCarPropertyGateway` (scripted
+* `CarPropertyGateway` — `AndroidCarPropertyGateway` (the car service) vs `FakeCarPropertyGateway` (scripted
   samples). `CarPropertyGatewayFactory` falls back to the fake with a visible banner when
   `Car.createCar` throws, the automotive feature is missing or `android.car` is absent.
 * `HandoffTransport` — `LoopbackTransport` (loss-free, virtual clock) and
@@ -64,7 +64,7 @@ run, `BOOT_TIMEOUT` bounds emulator boot, and `KEEP_EMULATOR=1` leaves the emula
    assembleDebug`. Test reports and the APK are uploaded. A lint error fails the job.
 2. **instrumented** — `reactivecircus/android-emulator-runner` with
    `system-images;android-33;android-automotive;x86_64` (fallbacks documented in
-   `tools/emulator.sh`), running `:app:connectedDebugAndroidTest`, the offscreen EGL benchmark and
+   `tools/emulator.sh`), running `:app:connectedDebugAndroidTest`, the gauge pixel tests and benchmark, and
    `tools/metrics.py`, then uploading `results/`. `continue-on-error: false`: the AAOS image is part
    of the delivery contract, so a missing image fails loudly rather than silently passing.
 

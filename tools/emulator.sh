@@ -156,7 +156,6 @@ APP_STATUS=${PIPESTATUS[0]}
 
 echo "== instrumented gauge benchmark (offscreen EGL) =="
 "$GRADLE" --console=plain :gauge:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.autocockpit.gauge.OffscreenGaugeBenchmark \
   2>&1 | tee results/connected_gauge.log | tail -20
 GAUGE_STATUS=${PIPESTATUS[0]}
 set -e

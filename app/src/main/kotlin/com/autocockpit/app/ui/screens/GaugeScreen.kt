@@ -28,7 +28,6 @@ import com.autocockpit.app.ui.UiTags
 import com.autocockpit.app.ui.vm.GaugeViewModel
 import com.autocockpit.gauge.GaugeView
 import java.io.File
-import kotlin.math.roundToInt
 
 /**
  * Gauge destination: the OpenGL ES arc gauge composited into Compose via AndroidView, driven by
@@ -85,9 +84,7 @@ fun GaugeScreen(viewModel: GaugeViewModel) {
                 modifier = Modifier.padding(top = 8.dp).testTag(UiTags.GAUGE_TIER_LABEL),
             )
             Text(
-                text = "battery ${state.batteryPct.roundToInt()}%  ·  " +
-                    "range ${state.rangeKm.roundToInt()} km  ·  " +
-                    "cabin ${"%.1f".format(state.hvacC)} °C",
+                text = state.details,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp),

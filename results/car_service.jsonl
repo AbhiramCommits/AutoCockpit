@@ -1,0 +1,8 @@
+{"vehicle":"cmd car_service inject-vhal-event 0x11600207 25.0","signal":"Speed","app":"90.0"}
+{"vehicle":"cmd car_service inject-vhal-event 0x11600309 75000","signal":"BatteryLevel","app":"50.0"}
+{"vehicle":"cmd car_service set-property-value 0x1120030a 0 true","signal":"ChargePortOpen","app":"Open LIVE"}
+{"vehicle":"cmd car_service set-property-value 0x1120030a 0 true","signal":"ChargePortOpen","app":"Open LIVE"}
+{"signal":"HvacTemp","app":"— UNAVAILABLE"}
+{"signal":"Speed","app":"0 LIVE"}
+{"signal":"BatteryLevel","app":"100 LIVE"}
+{"vehicle":"cmd car_service set-property-value 0x11600308 0 120000","signal":"RangeKm","app":"120 LIVE"}

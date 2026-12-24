@@ -1,6 +1,6 @@
 AutoCockpit instrumented test summary
 
-tests: 7  failures: 0  pass rate: 100.00%  wall time: 34.41s
+tests: 14  failures: 0  pass rate: 100.00%  wall time: 26.70s
 
-  app    com.autocockpit.app.GaugeAndSettingsTest                     tests=6 failures=0 time=27.41s
-  gauge  com.autocockpit.gauge.OffscreenGaugeBenchmark                tests=1 failures=0 time=7.00s
+  app    com.autocockpit.app.CarServiceTest                           tests=10 failures=0 time=25.15s
+  gauge  com.autocockpit.gauge.GaugePixelsTest                        tests=4 failures=0 time=1.55s
