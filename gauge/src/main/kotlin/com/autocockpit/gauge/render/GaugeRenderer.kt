@@ -69,6 +69,8 @@ class GaugeRenderer(
     private var uDegraded = -1
     private var uAspect = -1
     private var uScale = -1
+    private var uYSign = -1
+    private var uRamp = -1
 
     /** Frames rendered since the surface was created; read by the benchmark. */
     var frameCount: Long = 0
@@ -92,6 +94,8 @@ class GaugeRenderer(
         uDegraded = GLES20.glGetUniformLocation(program, "uDegraded")
         uAspect = GLES20.glGetUniformLocation(program, "uAspect")
         uScale = GLES20.glGetUniformLocation(program, "uScale")
+        uYSign = GLES20.glGetUniformLocation(program, "uYSign")
+        uRamp = GLES20.glGetUniformLocation(program, "uRamp")
 
         GLES20.glGenBuffers(3, vbos, 0)
         allocate(vbos[0], mesh.buffer().size)
@@ -125,14 +129,27 @@ class GaugeRenderer(
 
         GLES20.glUseProgram(programHandle)
         GLES20.glUniform1f(uAspect, aspect)
-        GLES20.glUniform1f(uScale, 0.92f)
+        // The unit circle has to fit the shorter side of the surface.
+        GLES20.glUniform1f(uScale, 0.92f * aspect.coerceAtMost(1f))
         GLES20.glUniform1f(uDegraded, if (degraded) 1f else 0f)
         GLES20.glUniform1f(uValue, smoothedValue)
 
-        drawLayer(vbos[0], mesh.vertexCount(), GLES20.GL_TRIANGLE_STRIP, spec.innerRadius, spec.outerRadius)
-        GLES20.glUniform1f(uValue, 1f)
-        drawLayer(vbos[1], tickCount * 2, GLES20.GL_LINES, -0.2f, 1.4f)
-        drawLayer(vbos[2], EnergyBar.VERTEX_COUNT, GLES20.GL_TRIANGLES, -2f, 2f)
+        // The dial is laid out with Y pointing down, the energy bar with Y pointing up.
+        GLES20.glUniform1f(uYSign, -1f)
+        GLES20.glUniform1f(uRamp, 1f)
+        drawLayer(
+            vbos[0],
+            mesh.vertexCount(),
+            GLES20.GL_TRIANGLE_STRIP,
+            ArcGaugeSpec.FLOATS_PER_VERTEX,
+            spec.innerRadius,
+            spec.outerRadius,
+        )
+        // Ticks and bar keep their own vertex colours.
+        GLES20.glUniform1f(uRamp, 0f)
+        drawLayer(vbos[1], tickCount * 2, GLES20.GL_LINES, TickMarks.FLOATS_PER_VERTEX, -1f, 2f)
+        GLES20.glUniform1f(uYSign, 1f)
+        drawLayer(vbos[2], EnergyBar.VERTEX_COUNT, GLES20.GL_TRIANGLES, EnergyBar.FLOATS_PER_VERTEX, -1f, 2f)
 
         frameCount++
     }
@@ -148,16 +165,37 @@ class GaugeRenderer(
         }
     }
 
-    private fun drawLayer(vbo: Int, vertexCount: Int, mode: Int, inner: Float, outer: Float) {
+    private fun drawLayer(
+        vbo: Int,
+        vertexCount: Int,
+        mode: Int,
+        floatsPerVertex: Int,
+        inner: Float,
+        outer: Float,
+    ) {
+        val stride = floatsPerVertex * Float.SIZE_BYTES
+        val hasValue = floatsPerVertex > VALUE_OFFSET
         GLES20.glUniform1f(uInner, inner)
         GLES20.glUniform1f(uOuter, outer)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, vbo)
         GLES20.glEnableVertexAttribArray(positionLocation)
         GLES20.glEnableVertexAttribArray(colorLocation)
-        GLES20.glEnableVertexAttribArray(valueLocation)
-        GLES20.glVertexAttribPointer(positionLocation, 2, GLES20.GL_FLOAT, false, STRIDE_BYTES, 0)
-        GLES20.glVertexAttribPointer(colorLocation, 4, GLES20.GL_FLOAT, false, STRIDE_BYTES, 8)
-        GLES20.glVertexAttribPointer(valueLocation, 1, GLES20.GL_FLOAT, false, STRIDE_BYTES, 24)
+        GLES20.glVertexAttribPointer(positionLocation, 2, GLES20.GL_FLOAT, false, stride, 0)
+        GLES20.glVertexAttribPointer(colorLocation, 4, GLES20.GL_FLOAT, false, stride, 8)
+        if (hasValue) {
+            GLES20.glEnableVertexAttribArray(valueLocation)
+            GLES20.glVertexAttribPointer(
+                valueLocation,
+                1,
+                GLES20.GL_FLOAT,
+                false,
+                stride,
+                VALUE_OFFSET * Float.SIZE_BYTES,
+            )
+        } else {
+            GLES20.glDisableVertexAttribArray(valueLocation)
+            GLES20.glVertexAttrib1f(valueLocation, 0f)
+        }
         GLES20.glDrawArrays(mode, 0, vertexCount)
         GLES20.glDisableVertexAttribArray(positionLocation)
         GLES20.glDisableVertexAttribArray(colorLocation)
@@ -218,13 +256,16 @@ class GaugeRenderer(
 
     companion object {
         private const val TAG = "GaugeRenderer"
-        private const val STRIDE_BYTES = 7 * 4
+
+        /** Position (2) and colour (4) come before the optional gauge value. */
+        private const val VALUE_OFFSET = 6
 
         internal fun vertexSource(es3: Boolean): String = if (es3) {
             """
             #version 300 es
             uniform float uAspect;
             uniform float uScale;
+            uniform float uYSign;
             in vec2 aPosition;
             in vec4 aColor;
             in float aValue;
@@ -235,13 +276,14 @@ class GaugeRenderer(
                 vPos = aPosition;
                 vColor = aColor;
                 vValue = aValue;
-                gl_Position = vec4(aPosition.x / uAspect * uScale, aPosition.y * uScale, 0.0, 1.0);
+                gl_Position = vec4(aPosition.x / uAspect * uScale, aPosition.y * uScale * uYSign, 0.0, 1.0);
             }
             """.trimIndent()
         } else {
             """
             uniform float uAspect;
             uniform float uScale;
+            uniform float uYSign;
             attribute vec2 aPosition;
             attribute vec4 aColor;
             attribute float aValue;
@@ -252,7 +294,7 @@ class GaugeRenderer(
                 vPos = aPosition;
                 vColor = aColor;
                 vValue = aValue;
-                gl_Position = vec4(aPosition.x / uAspect * uScale, aPosition.y * uScale, 0.0, 1.0);
+                gl_Position = vec4(aPosition.x / uAspect * uScale, aPosition.y * uScale * uYSign, 0.0, 1.0);
             }
             """.trimIndent()
         }
@@ -266,6 +308,7 @@ class GaugeRenderer(
                 uniform float uInner;
                 uniform float uOuter;
                 uniform float uDegraded;
+                uniform float uRamp;
                 $varying vec2 vPos;
                 $varying vec4 vColor;
                 $varying float vValue;
@@ -281,11 +324,12 @@ class GaugeRenderer(
                     float r = length(vPos);
                     float aa = 0.008;
                     float ring = smoothstep(uInner - aa, uInner + aa, r) * (1.0 - smoothstep(uOuter - aa, uOuter + aa, r));
-                    float filled = smoothstep(uValue + 0.015, uValue - 0.015, vValue);
-                    vec3 lit = mix(vColor.rgb, ramp(clamp(vValue, 0.0, 1.0)), 0.55) * (0.55 + 0.45 * filled);
+                    float filled = 1.0 - smoothstep(uValue - 0.015, uValue + 0.015, vValue);
+                    vec3 swept = mix(vColor.rgb, ramp(clamp(vValue, 0.0, 1.0)), 0.55) * (0.55 + 0.45 * filled);
+                    vec3 lit = mix(vColor.rgb, swept, uRamp);
                     float gray = dot(lit, vec3(0.299, 0.587, 0.114));
                     vec3 color = mix(vec3(gray), lit, 1.0 - uDegraded * 0.85);
-                    float alpha = ring * vColor.a * mix(0.55, 1.0, filled);
+                    float alpha = ring * vColor.a * mix(1.0, mix(0.55, 1.0, filled), uRamp);
                     $colorOut = vec4(color, alpha);
                 }
             """.trimIndent()

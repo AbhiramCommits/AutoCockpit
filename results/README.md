@@ -1,7 +1,6 @@
 # Measured results
 
-Every number quoted in the top-level README comes from one of these files. They are produced by
-commands in this repository, on the machine and emulator described in `ENVIRONMENT.md`.
+The numbers in the top-level README come from these files. `ENVIRONMENT.md` describes the emulator.
 
 | Artifact | Produced by | Contents |
 |---|---|---|
@@ -11,12 +10,10 @@ commands in this repository, on the machine and emulator described in `ENVIRONME
 | `frame_metrics.json` | `bash tools/metrics.sh` | device frame times: count, mean, p50/p95/p99, max, jank %, plus the offscreen EGL summary when available |
 | `gauge_frame_metrics_device.json` | `GaugeAndSettingsTest` via `FrameTimeTracker.exportJson` (also logged as `AUTOCOCKPIT_FRAME_JSON`) | raw Choreographer frame window from the emulator |
 | `gauge_egl_benchmark_device.json` | `gauge/src/androidTest/OffscreenGaugeBenchmark` (logged as `AUTOCOCKPIT_EGL_JSON`) | 1,000 offscreen EGL pbuffer frames on the emulator GPU: ms/frame, fps, GL version/renderer |
+| `car_service.jsonl` | `CarServiceTest` (logged as `AUTOCOCKPIT_CAR_JSON`) | the command given to the car service and what the app received or showed |
 | `unit_tests.json` | `bash tools/metrics.sh` | JUnit XML aggregation per module: test count, failures, pass rate, wall time |
 | `instrumented_tests.json` / `.txt` | `bash tools/metrics.sh` | instrumented suite aggregation: count, failures, pass rate, wall time per suite |
 | `ENVIRONMENT.md` | `bash tools/emulator.sh` | host, system image, AVD, boot time, instrumentation exit codes, or the exact failure reason |
-| `gfxinfo_framestats.txt` / `gfxinfo.txt` | `adb shell dumpsys gfxinfo com.autocockpit.app [framestats]` | raw Android frame statistics pulled from the device |
-| `dev_all.log` | `bash tools/dev.sh all` | full local pipeline log (unit, lint, simulation, benchmark, emulator, metrics) |
-| `connected_app.log`, `connected_gauge.log`, `emulator.log` | `tools/emulator.sh` | instrumented run and emulator boot logs |
 | `device_*.txt` | `tools/emulator.sh` | device SDK, build flavor, EGL/GL strings |
 
 All measurement runs are reproducible: the simulation is seeded and clock-injected, the geometry

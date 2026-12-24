@@ -8,28 +8,28 @@
     {
       "segments": 64,
       "verticesPerUpdate": 130,
-      "iterations": 65712,
-      "elapsedMs": 400.002,
-      "nanosPerUpdate": 6087.199,
-      "verticesPerMs": 21356.293,
+      "iterations": 282173,
+      "elapsedMs": 400.001,
+      "nanosPerUpdate": 1417.572,
+      "verticesPerMs": 91706.110,
       "allocationCount": 1
     },
     {
       "segments": 256,
       "verticesPerUpdate": 514,
-      "iterations": 22310,
-      "elapsedMs": 400.002,
-      "nanosPerUpdate": 17929.268,
-      "verticesPerMs": 28668.210,
+      "iterations": 51479,
+      "elapsedMs": 400.006,
+      "nanosPerUpdate": 7770.270,
+      "verticesPerMs": 66149.564,
       "allocationCount": 1
     },
     {
       "segments": 1024,
       "verticesPerUpdate": 2050,
-      "iterations": 5320,
-      "elapsedMs": 400.033,
-      "nanosPerUpdate": 75194.204,
-      "verticesPerMs": 27262.739,
+      "iterations": 14619,
+      "elapsedMs": 400.043,
+      "nanosPerUpdate": 27364.625,
+      "verticesPerMs": 74914.236,
       "allocationCount": 1
     }
   ]

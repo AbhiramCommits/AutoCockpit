@@ -39,21 +39,29 @@ import com.autocockpit.app.ui.vm.GaugeViewModel
 class MainActivity : ComponentActivity() {
 
     companion object {
-        /** Instrumented tests opt out of the runtime BLE permission dialog. */
+        /** Speed and energy need the driver's consent; the charge port and car info do not. */
+        private val CAR_PERMISSIONS = arrayOf(
+            "android.car.permission.CAR_SPEED",
+            "android.car.permission.CAR_ENERGY",
+        )
+
+        /** Instrumented tests opt out of the runtime permission dialogs. */
         const val EXTRA_SKIP_COMPANION_LINK: String = "com.autocockpit.app.SKIP_COMPANION_LINK"
     }
 
-    private val bluetoothPermissions = registerForActivityResult(
+    private val permissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) {
         // Even a denied request leaves the rest of the cockpit usable.
-        AppGraph.get(applicationContext).startCompanionLink()
+        val graph = AppGraph.get(applicationContext)
+        graph.gateway.start()
+        graph.startCompanionLink()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!intent.getBooleanExtra(EXTRA_SKIP_COMPANION_LINK, false)) {
-            startCompanionLinkIfPermitted()
+            requestPermissionsAndStart()
         }
         setContent {
             AutoCockpitTheme {
@@ -63,24 +71,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun startCompanionLinkIfPermitted() {
-        val graph = AppGraph.get(applicationContext)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            graph.startCompanionLink()
-            return
-        }
-        val granted = arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE)
-            .all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-        if (granted) {
-            graph.startCompanionLink()
-        } else {
-            bluetoothPermissions.launch(
-                arrayOf(
-                    Manifest.permission.BLUETOOTH_CONNECT,
-                    Manifest.permission.BLUETOOTH_ADVERTISE,
-                    Manifest.permission.BLUETOOTH_SCAN,
-                ),
+    private fun requestPermissionsAndStart() {
+        val bluetooth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.BLUETOOTH_ADVERTISE,
+                Manifest.permission.BLUETOOTH_SCAN,
             )
+        } else {
+            emptyArray()
+        }
+        val missing = (CAR_PERMISSIONS + bluetooth)
+            .filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isEmpty()) {
+            AppGraph.get(applicationContext).startCompanionLink()
+        } else {
+            permissions.launch(missing.toTypedArray())
         }
     }
 }

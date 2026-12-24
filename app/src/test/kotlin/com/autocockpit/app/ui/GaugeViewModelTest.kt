@@ -96,4 +96,16 @@ class GaugeViewModelTest {
         repeat(20) { viewModel.refresh(10L) }
         assertTrue(viewModel.state.value.speedNormalized < 0.2f)
     }
+
+    @Test
+    fun signalsWithoutAReadingAreNotShown() {
+        viewModel.refresh(0L)
+        assertEquals("—", viewModel.state.value.headline)
+        assertEquals("", viewModel.state.value.details)
+
+        gateway.emit(VehicleSignal.BatteryLevel, 80.0, timestampMillis = 0L)
+        dispatcher.scheduler.runCurrent()
+        viewModel.refresh(0L)
+        assertEquals("battery 80%", viewModel.state.value.details)
+    }
 }

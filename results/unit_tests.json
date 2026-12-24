@@ -1,8 +1,8 @@
 {
-  "tests": 234,
+  "tests": 239,
   "failures": 0,
   "passRate": 100.0,
-  "wallTimeSeconds": 9.99,
+  "wallTimeSeconds": 5.62,
   "modules": {
     "core": {
       "tests": 160,
@@ -95,79 +95,86 @@
       "failures": 0,
       "errors": 0,
       "passRate": 100.0,
-      "wallTimeSeconds": 3.51,
+      "wallTimeSeconds": 2.17,
       "suites": [
         {
           "suite": "com.autocockpit.gauge.bench.GaugeGeometryBenchmarkTest",
           "tests": 1,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 3.44
+          "timeSeconds": 2.13
         },
         {
           "suite": "com.autocockpit.gauge.math.GaugeGeometryTest",
           "tests": 18,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 0.05
+          "timeSeconds": 0.03
         },
         {
           "suite": "com.autocockpit.gauge.render.FrameTimeTrackerTest",
           "tests": 9,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 0.03
+          "timeSeconds": 0.01
         }
       ]
     },
     "app": {
-      "tests": 46,
+      "tests": 51,
       "failures": 0,
       "errors": 0,
       "passRate": 100.0,
-      "wallTimeSeconds": 4.76,
+      "wallTimeSeconds": 1.73,
       "suites": [
         {
           "suite": "com.autocockpit.app.car.CarPropertyGatewayFactoryTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 3.65
+          "timeSeconds": 1.41
+        },
+        {
+          "suite": "com.autocockpit.app.car.CarReadingTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "timeSeconds": 0.0
         },
         {
           "suite": "com.autocockpit.app.link.CompanionLinkControllerTest",
           "tests": 5,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 0.02
+          "timeSeconds": 0.01
         },
         {
           "suite": "com.autocockpit.app.media.MediaBrowseTreeTest",
           "tests": 11,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 0.31
+          "timeSeconds": 0.08
         },
         {
           "suite": "com.autocockpit.app.media.MediaBrowserServiceTest",
           "tests": 10,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 0.64
+          "timeSeconds": 0.2
         },
         {
           "suite": "com.autocockpit.app.ui.GaugeViewModelTest",
-          "tests": 5,
+          "tests": 6,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 0.11
+          "timeSeconds": 0.03
         },
         {
           "suite": "com.autocockpit.app.ui.SettingsViewModelTest",
           "tests": 12,
           "failures": 0,
           "errors": 0,
-          "timeSeconds": 0.04
+          "timeSeconds": 0.01
         }
       ]
     }

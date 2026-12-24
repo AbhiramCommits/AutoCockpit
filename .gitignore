@@ -26,3 +26,6 @@ captures/
 # Local toolchain / results that are regenerated
 sdk/
 *.log
+
+# Raw frame statistics of local emulator runs
+results/gfxinfo*.txt

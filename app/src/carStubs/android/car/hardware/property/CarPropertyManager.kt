@@ -1,5 +1,6 @@
 package android.car.hardware.property
 
+import android.car.hardware.CarPropertyConfig
 import android.car.hardware.CarPropertyValue
 
 /** Compile-time stub for CarPropertyManager. */
@@ -8,6 +9,10 @@ class CarPropertyManager {
         fun onChangeEvent(value: CarPropertyValue<*>)
         fun onErrorEvent(propertyId: Int, zone: Int)
     }
+
+    fun getCarPropertyConfig(propertyId: Int): CarPropertyConfig<*>? = null
+
+    fun <E> getProperty(propertyId: Int, areaId: Int): CarPropertyValue<E>? = null
 
     fun getFloatProperty(propertyId: Int, areaId: Int): Float = 0f
 
